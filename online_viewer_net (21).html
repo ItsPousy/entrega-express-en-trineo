@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Entrega Express en Trineo - Travesía Navideña</title>
+    <!-- Tailwind CSS para estructura responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para efectos sonoros navideños sintetizados sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;700;800;900&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #061124;
+            font-family: 'Nunito', sans-serif;
+            touch-action: manipulation;
+        }
+
+        .font-xmas {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        .xmas-btn-red {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border: 2px solid #fecaca;
+            box-shadow: 0 4px 0 #7f1d1d, 0 8px 18px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+        }
+        .xmas-btn-red:hover {
+            filter: brightness(1.08);
+        }
+        .xmas-btn-red:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7f1d1d, 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .xmas-btn-gold {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 2px solid #fef3c7;
+            box-shadow: 0 4px 0 #78350f, 0 8px 18px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .xmas-btn-gold:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #78350f, 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .xmas-btn-green {
+            background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+            border: 2px solid #bbf7d0;
+            box-shadow: 0 4px 0 #14532d, 0 8px 18px rgba(0, 0, 0, 0.5);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .xmas-btn-green:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #14532d, 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-frost {
+            background: rgba(10, 22, 44, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(186, 230, 253, 0.35);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- ESCENARIO PRINCIPAL 100% SVG -->
+    <svg id="xmasSvg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+        <defs>
+            <!-- Cielo de Nochebuena -->
+            <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#030712"/>
+                <stop offset="45%" stop-color="#0f172a"/>
+                <stop offset="80%" stop-color="#1e3a8a"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+
+            <!-- Cielo Aurora Boreal -->
+            <linearGradient id="auroraSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#020617"/>
+                <stop offset="40%" stop-color="#064e3b"/>
+                <stop offset="78%" stop-color="#0d9488"/>
+                <stop offset="100%" stop-color="#a7f3d0"/>
+            </linearGradient>
+
+            <!-- Degradado de nieve -->
+            <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="40%" stop-color="#e0f2fe"/>
+                <stop offset="100%" stop-color="#93c5fd"/>
+            </linearGradient>
+
+            <!-- Brillo de luna y estrellas -->
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef9c3" stop-opacity="1"/>
+                <stop offset="55%" stop-color="#fde047" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Brillo dorado de chimenea objetivo -->
+            <radialGradient id="chimneyBeacon" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+        </defs>
+
+        <!-- Capa 1: Cielo -->
+        <rect id="skyBg" x="0" y="0" width="900" height="600" fill="url(#nightSkyGrad)"/>
+
+        <!-- Capa 2: Estrellas y Luna -->
+        <g id="starsLayer"></g>
+        <g id="moonGroup" transform="translate(760, 95)">
+            <circle cx="0" cy="0" r="85" fill="url(#moonGlow)"/>
+            <circle cx="0" cy="0" r="36" fill="#fef08a"/>
+            <circle cx="-10" cy="-8" r="6" fill="#fde047" opacity="0.6"/>
+            <circle cx="12" cy="10" r="8" fill="#fde047" opacity="0.5"/>
+        </g>
+
+        <!-- Capa 3: Montañas nevadas lejanas -->
+        <g fill="#1e293b" opacity="0.65">
+            <path d="M-40 530 L140 280 L320 530 Z"/>
+            <path d="M95 344 L140 280 L185 344 L160 335 L140 352 L120 335 Z" fill="#e2e8f0"/>
+            <path d="M240 530 L450 240 L660 530 Z" fill="#0f172a"/>
+            <path d="M392 320 L450 240 L508 320 L480 308 L450 328 L420 308 Z" fill="#f8fafc"/>
+            <path d="M560 530 L770 270 L960 530 Z"/>
+            <path d="M715 338 L770 270 L825 338 L795 326 L770 344 L745 326 Z" fill="#e2e8f0"/>
+        </g>
+
+        <!-- Capa 4: Abetos nevados en segundo plano -->
+        <g id="treesLayer"></g>
+
+        <!-- Capa 5: Casas nevadas con chimeneas -->
+        <g id="housesLayer"></g>
+
+        <!-- Capa 6: Regalos lanzados desde el trineo -->
+        <g id="giftsLayer"></g>
+
+        <!-- Capa 7: Obstáculos aéreos (nubes de tormenta, globos, aves nocturnas) y galletas -->
+        <g id="hazardsLayer"></g>
+        <g id="cookiesLayer"></g>
+
+        <!-- Capa 8: Suelo nevado -->
+        <g id="snowGround">
+            <rect x="0" y="542" width="900" height="58" fill="url(#snowGrad)"/>
+            <g id="snowRipples"></g>
+        </g>
+
+        <!-- Capa 9: Trineo de Papá Noel y Renos -->
+        <g id="sleighGroup" transform="translate(180, 180)"></g>
+
+        <!-- Capa 10: Partículas, copos de nieve y textos flotantes -->
+        <g id="fxLayer"></g>
+        <g id="snowflakesLayer"></g>
+    </svg>
+
+    <!-- HUD SUPERIOR -->
+    <header class="fixed top-0 inset-x-0 z-20 flex items-center justify-between px-3 sm:px-7 pt-3 pointer-events-none">
+        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+            <!-- Regalos entregados -->
+            <div class="panel-frost px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20 7h-2.18A3 3 0 0 0 15 3a2.99 2.99 0 0 0-3 2.68A2.99 2.99 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM9 5a1 1 0 0 1 0 2H7a1 1 0 0 1 2-2zm6 0a1 1 0 0 1 2 2h-2a1 1 0 0 1 0-2zM3 14v5a2 2 0 0 0 2 2h6v-7H3zm10 7h6a2 2 0 0 0 2-2v-5h-8v7z"/>
+                </svg>
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-rose-300 font-bold leading-none">Entregas</div>
+                    <div id="deliveredHud" class="text-lg sm:text-2xl font-black text-white leading-tight">0</div>
+                </div>
+            </div>
+
+            <!-- Puntuación -->
+            <div class="panel-frost px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-2">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                <div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold leading-none">Puntos</div>
+                    <div id="scoreHud" class="text-lg sm:text-2xl font-black text-amber-300 leading-tight">0</div>
+                </div>
+            </div>
+
+            <!-- Energía del trineo (Vidas) -->
+            <div class="panel-frost px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl flex items-center gap-1.5" id="heartsHud"></div>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="muteBtn" aria-label="Alternar sonido" class="panel-frost p-2.5 sm:p-3 rounded-xl text-sky-200 hover:text-white">
+                <svg id="iconVolOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <svg id="iconVolOff" class="w-5 h-5 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <line x1="23" y1="9" x2="17" y2="15"/>
+                    <line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+            </button>
+
+            <button id="menuOpenBtn" class="panel-frost px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-sky-200 hover:text-white">
+                Menú
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTROLES TÁCTILES EN PANTALLA PARA MÓVIL / TABLET -->
+    <div id="touchControls" class="fixed bottom-4 inset-x-0 z-20 flex items-center justify-between px-4 sm:px-8 pointer-events-none">
+        <div class="flex flex-col gap-2 pointer-events-auto">
+            <button id="btnUp" aria-label="Subir trineo" class="panel-frost w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white active:scale-95">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="18 15 12 9 6 15"/>
+                </svg>
+            </button>
+            <button id="btnDown" aria-label="Bajar trineo" class="panel-frost w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white active:scale-95">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </button>
+        </div>
+
+        <button id="btnDropGift" class="xmas-btn-red pointer-events-auto px-5 py-4 sm:px-7 sm:py-5 rounded-3xl text-white font-black text-sm sm:text-base flex items-center gap-2.5 shadow-xl">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 7h-2.18A3 3 0 0 0 15 3a2.99 2.99 0 0 0-3 2.68A2.99 2.99 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3h9V7h2v5h9V9a2 2 0 0 0-2-2zM3 14v5a2 2 0 0 0 2 2h6v-7H3zm10 7h6a2 2 0 0 0 2-2v-5h-8v7z"/>
+            </svg>
+            SOLTAR REGALO
+        </button>
+    </div>
+
+    <!-- PORTADA PRINCIPAL -->
+    <section id="startModal" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+        <div class="panel-frost w-full max-w-xl rounded-3xl p-5 sm:p-7 text-white flex flex-col items-center gap-4 text-center max-h-[92vh] overflow-y-auto">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-extrabold uppercase tracking-widest mb-1">
+                    Nochebuena en el Polo Norte
+                </span>
+                <h1 class="font-xmas text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-rose-300 to-rose-500 drop-shadow">
+                    Entrega Express en Trineo
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Pilota el trineo con <strong class="text-amber-300">↑ / ↓</strong> y deja caer regalos en las chimeneas con <strong class="text-rose-300">Espacio</strong>
+                </p>
+            </div>
+
+            <!-- Selector de Trineo (Apariencias) -->
+            <div class="w-full bg-slate-900/75 p-3.5 rounded-2xl border border-slate-700/80 text-left">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                    Elige tu Trineo Mágico
+                </label>
+                <div id="sleighSkinSelector" class="grid grid-cols-3 gap-2">
+                    <button data-skin="classic" class="sleigh-skin-opt p-2 rounded-xl border-2 border-rose-400 bg-rose-950/50 text-xs font-extrabold text-center">
+                        Trineo Clásico
+                    </button>
+                    <button data-skin="golden" class="sleigh-skin-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300">
+                        Trineo Real Oro
+                    </button>
+                    <button data-skin="aurora" class="sleigh-skin-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300">
+                        Trineo Glacial
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector de Ruta / Nivel -->
+            <div class="w-full bg-slate-900/75 p-3.5 rounded-2xl border border-slate-700/80 text-left">
+                <label class="block text-[11px] font-extrabold uppercase tracking-wider text-sky-300 mb-2">
+                    Intensidad de la Travesía
+                </label>
+                <div id="routeDiffSelector" class="grid grid-cols-3 gap-2">
+                    <button data-diff="calm" class="route-diff-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300">
+                        Nieve Tranquila
+                    </button>
+                    <button data-diff="brisk" class="route-diff-opt p-2 rounded-xl border-2 border-sky-400 bg-sky-950/50 text-xs font-extrabold text-center">
+                        Viento Invernal
+                    </button>
+                    <button data-diff="blizzard" class="route-diff-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300">
+                        Gran Ventisca
+                    </button>
+                </div>
+            </div>
+
+            <button id="launchSleighBtn" class="xmas-btn-red w-full py-3.5 px-6 rounded-2xl font-xmas text-2xl sm:text-3xl font-bold tracking-wider text-white">
+                ¡Despegar Trineo!
+            </button>
+
+            <div class="text-xs text-slate-300 font-bold">
+                Mejor Puntuación: <strong id="bestScoreLabel" class="text-amber-400 text-sm">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA DE RESUMEN FINAL -->
+    <section id="summaryModal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
+        <div class="panel-frost w-full max-w-md rounded-3xl p-6 text-center text-white flex flex-col items-center gap-4">
+            <h2 class="font-xmas text-4xl font-bold text-amber-300">¡Travesía Completada!</h2>
+            <p class="text-xs sm:text-sm text-slate-300">El trineo necesita descansar tras repartir alegría por las aldeas.</p>
+
+            <div class="w-full grid grid-cols-3 gap-2 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-700">
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-bold">Entregas</div>
+                    <div id="endDelivered" class="text-xl font-black text-rose-400">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-bold">Puntos</div>
+                    <div id="endScore" class="text-xl font-black text-amber-300">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-bold">Récord</div>
+                    <div id="endBest" class="text-xl font-black text-emerald-400">0</div>
+                </div>
+            </div>
+
+            <div class="w-full flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button id="flyAgainBtn" class="xmas-btn-green flex-1 py-3 px-5 rounded-2xl font-xmas text-2xl font-bold text-white">
+                    Volver a Volar
+                </button>
+                <button id="returnMenuBtn" class="xmas-btn-gold py-3 px-5 rounded-2xl font-extrabold text-sm text-slate-950">
+                    Menú Principal
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            // =========================================================================
+            // 1. CONFIGURACIÓN DE SKINS DE TRINEO Y NIVELES DE TRAVESÍA
+            // =========================================================================
+            const SLEIGH_SKINS = {
+                classic: {
+                    name: 'Trineo Clásico',
+                    body: '#dc2626',
+                    trim: '#fbbf24',
+                    runner: '#e2e8f0',
+                    reindeer: '#92400e',
+                    nose: '#ef4444',
+                    sky: 'url(#nightSkyGrad)'
+                },
+                golden: {
+                    name: 'Trineo Real Oro',
+                    body: '#f59e0b',
+                    trim: '#fef08a',
+                    runner: '#fde047',
+                    reindeer: '#78350f',
+                    nose: '#38bdf8',
+                    sky: 'url(#nightSkyGrad)'
+                },
+                aurora: {
+                    name: 'Trineo Glacial',
+                    body: '#0284c7',
+                    trim: '#6ee7b7',
+                    runner: '#bae6fd',
+                    reindeer: '#cbd5e1',
+                    nose: '#34d399',
+                    sky: 'url(#auroraSkyGrad)'
+                }
+            };
+
+            const ROUTE_DIFFS = {
+                calm:     { speed: 230, houseInterval: 2.3, hazardChance: 0.35, snowCount: 45 },
+                brisk:    { speed: 295, houseInterval: 1.9, hazardChance: 0.65, snowCount: 75 },
+                blizzard: { speed: 365, houseInterval: 1.6, hazardChance: 0.90, snowCount: 115 }
+            };
+
+            // =========================================================================
+            // 2. ESTADO GLOBAL
+            // =========================================================================
+            let state = {
+                phase: 'MENU', // 'MENU' | 'FLYING' | 'ENDED'
+                skin: 'classic',
+                diff: 'brisk',
+                sound: true,
+                score: 0,
+                delivered: 0,
+                bestScore: Number(localStorage.getItem('trineo_best') || 0),
+                lives: 3,
+                sleigh: {
+                    x: 165,
+                    y: 175,
+                    vy: 0,
+                    tilt: 0
+                },
+                input: {
+                    up: false,
+                    down: false
+                },
+                dropCooldown: 0,
+                houses: [],
+                gifts: [],
+                hazards: [],
+                cookies: [],
+                trees: [],
+                snowflakes: [],
+                fx: [],
+                houseTimer: 0.5,
+                hazardTimer: 1.4,
+                snowOffset: 0,
+                lastTime: performance.now()
+            };
+
+            // Referencias SVG y UI
+            const skyBg = document.getElementById('skyBg');
+            const starsLayer = document.getElementById('starsLayer');
+            const treesLayer = document.getElementById('treesLayer');
+            const housesLayer = document.getElementById('housesLayer');
+            const giftsLayer = document.getElementById('giftsLayer');
+            const hazardsLayer = document.getElementById('hazardsLayer');
+            const cookiesLayer = document.getElementById('cookiesLayer');
+            const snowRipples = document.getElementById('snowRipples');
+            const sleighGroup = document.getElementById('sleighGroup');
+            const fxLayer = document.getElementById('fxLayer');
+            const snowflakesLayer = document.getElementById('snowflakesLayer');
+
+            const deliveredHud = document.getElementById('deliveredHud');
+            const scoreHud = document.getElementById('scoreHud');
+            const heartsHud = document.getElementById('heartsHud');
+            const bestScoreLabel = document.getElementById('bestScoreLabel');
+
+            const startModal = document.getElementById('startModal');
+            const summaryModal = document.getElementById('summaryModal');
+
+            // =========================================================================
+            // 3. AUDIO NAVIDEÑO CON TONE.JS
+            // =========================================================================
+            let bellSynth = null;
+            let dropSynth = null;
+            let hitSynth = null;
+            let audioInited = false;
+
+            function initAudio() {
+                if (audioInited || typeof Tone === 'undefined') return;
+                try {
+                    Tone.start();
+                    bellSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.01, decay: 0.35, sustain: 0, release: 0.3 }
+                    }).toDestination();
+                    bellSynth.volume.value = -8;
+
+                    dropSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.14, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    dropSynth.volume.value = -10;
+
+                    hitSynth = new Tone.NoiseSynth({
+                        noise: { type: 'white' },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.1 }
+                    }).toDestination();
+                    hitSynth.volume.value = -8;
+
+                    audioInited = true;
+                } catch (e) {}
+            }
+
+            function playFxSound(kind) {
+                if (!state.sound) return;
+                initAudio();
+                if (!audioInited) return;
+                const now = Tone.now();
+                try {
+                    if (kind === 'drop') {
+                        dropSynth.triggerAttackRelease('G5', '16n', now);
+                        dropSynth.frequency.rampTo('C5', 0.12, now);
+                    } else if (kind === 'deliver') {
+                        bellSynth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                    } else if (kind === 'cookie') {
+                        bellSynth.triggerAttackRelease(['A5', 'E6'], '16n', now);
+                    } else if (kind === 'hit') {
+                        hitSynth.triggerAttackRelease('8n', now);
+                    }
+                } catch (e) {}
+            }
+
+            // =========================================================================
+            // 4. DECORADOS INICIALES SVG
+            // =========================================================================
+            function initDecor() {
+                // Estrellas
+                let starsHtml = '';
+                for (let i = 0; i < 65; i++) {
+                    const x = (i * 137) % 900;
+                    const y = (i * 83) % 330;
+                    const r = (i % 4 === 0) ? 2.2 : 1.2;
+                    starsHtml += `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" opacity="${0.35 + (i % 5) * 0.13}"/>`;
+                }
+                starsLayer.innerHTML = starsHtml;
+
+                // Abetos nevados en segundo plano
+                state.trees = [];
+                for (let i = 0; i < 10; i++) {
+                    state.trees.push({
+                        x: i * 110,
+                        scale: 0.75 + (i % 3) * 0.22
+                    });
+                }
+
+                // Ondas en la nieve del suelo
+                let ripplesHtml = '';
+                for (let x = 0; x <= 960; x += 40) {
+                    ripplesHtml += `<path d="M${x} 542 Q${x + 20} 537 ${x + 40} 542" fill="none" stroke="#bae6fd" stroke-width="2.5"/>`;
+                }
+                snowRipples.innerHTML = ripplesHtml;
+
+                rebuildSnowflakes();
+            }
+
+            function rebuildSnowflakes() {
+                const count = ROUTE_DIFFS[state.diff].snowCount;
+                state.snowflakes = [];
+                for (let i = 0; i < count; i++) {
+                    state.snowflakes.push({
+                        x: Math.random() * 900,
+                        y: Math.random() * 600,
+                        r: 1.5 + Math.random() * 2.8,
+                        speedY: 45 + Math.random() * 75,
+                        drift: (Math.random() - 0.5) * 40
+                    });
+                }
+            }
+
+            // =========================================================================
+            // 5. CONSTRUCCIÓN VECTORIAL SVG DEL TRINEO Y RENOS
+            // =========================================================================
+            function buildSleighSVG(timeSec) {
+                const sk = SLEIGH_SKINS[state.skin];
+                const gallop = Math.sin(timeSec * 14) * 5;
+                const gallop2 = Math.cos(timeSec * 14) * 5;
+
+                return `
+                    <!-- Riendas doradas conectando trineo y renos -->
+                    <path d="M18 -6 Q55 6 88 -12" fill="none" stroke="${sk.trim}" stroke-width="2"/>
+                    <path d="M18 -2 Q55 10 132 -14" fill="none" stroke="${sk.trim}" stroke-width="1.8"/>
+
+                    <!-- Reno 1 (Trasero) -->
+                    <g transform="translate(86, ${-8 + gallop * 0.4})">
+                        <!-- Patas -->
+                        <line x1="-8" y1="8" x2="${-14 - gallop}" y2="20" stroke="${sk.reindeer}" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="8" y1="8" x2="${14 + gallop}" y2="20" stroke="${sk.reindeer}" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Cuerpo y cuello -->
+                        <ellipse cx="0" cy="2" rx="14" ry="8" fill="${sk.reindeer}"/>
+                        <path d="M8 -2 L14 -14 L20 -12 L14 2 Z" fill="${sk.reindeer}"/>
+                        <!-- Cabeza y astas -->
+                        <ellipse cx="18" cy="-14" rx="7" ry="5" fill="${sk.reindeer}"/>
+                        <path d="M15 -18 L12 -27 M14 -23 L10 -24 M17 -18 L18 -27" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="24" cy="-14" r="2.2" fill="#1e293b"/>
+                    </g>
+
+                    <!-- Reno 2 (Líder con nariz brillante) -->
+                    <g transform="translate(132, ${-12 + gallop2 * 0.4})">
+                        <line x1="-8" y1="8" x2="${-14 - gallop2}" y2="20" stroke="${sk.reindeer}" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="8" y1="8" x2="${14 + gallop2}" y2="20" stroke="${sk.reindeer}" stroke-width="3.5" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="2" rx="14" ry="8" fill="${sk.reindeer}"/>
+                        <path d="M8 -2 L14 -14 L20 -12 L14 2 Z" fill="${sk.reindeer}"/>
+                        <ellipse cx="18" cy="-14" rx="7" ry="5" fill="${sk.reindeer}"/>
+                        <path d="M15 -18 L12 -27 M14 -23 L10 -24 M17 -18 L18 -27" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Nariz luminosa -->
+                        <circle cx="25" cy="-14" r="4.5" fill="${sk.nose}" opacity="0.45"/>
+                        <circle cx="25" cy="-14" r="2.8" fill="${sk.nose}"/>
+                    </g>
+
+                    <!-- Saco de regalos en la parte trasera del trineo -->
+                    <circle cx="-24" cy="-14" r="15" fill="#991b1b" stroke="#fde047" stroke-width="1.5"/>
+                    <rect x="-31" y="-26" width="9" height="9" fill="#22c55e" transform="rotate(-15 -26 -22)"/>
+                    <rect x="-21" y="-28" width="9" height="9" fill="#38bdf8" transform="rotate(12 -16 -24)"/>
+
+                    <!-- Papá Noel -->
+                    <g transform="translate(-4, -14)">
+                        <!-- Cuerpo -->
+                        <circle cx="0" cy="2" r="12" fill="#dc2626"/>
+                        <rect x="-11" y="1" width="22" height="4" fill="#0f172a"/>
+                        <rect x="-3" y="0" width="6" height="6" fill="#fbbf24"/>
+                        <!-- Cabeza y barba -->
+                        <circle cx="2" cy="-11" r="8" fill="#fed7aa"/>
+                        <path d="M-5 -10 Q2 2 10 -9 Q6 -3 2 -3 Q-2 -3 -5 -10 Z" fill="#ffffff"/>
+                        <!-- Gorro -->
+                        <path d="M-6 -15 Q2 -28 11 -16 Z" fill="#dc2626"/>
+                        <rect x="-7" y="-17" width="17" height="4" rx="2" fill="#ffffff"/>
+                        <circle cx="-9" cy="-14" r="3.2" fill="#ffffff"/>
+                    </g>
+
+                    <!-- Estructura del Trineo -->
+                    <path d="M-42 -8 L-36 12 L24 12 Q36 12 36 -4 L22 -4 Q18 3 4 3 L-18 3 L-26 -8 Z" fill="${sk.body}" stroke="${sk.trim}" stroke-width="2.5"/>
+                    <!-- Patines inferiores -->
+                    <path d="M-44 20 L34 20 Q46 20 46 8" fill="none" stroke="${sk.runner}" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="-24" y1="12" x2="-24" y2="20" stroke="${sk.runner}" stroke-width="2.5"/>
+                    <line x1="14" y1="12" x2="14" y2="20" stroke="${sk.runner}" stroke-width="2.5"/>
+                `;
+            }
+
+            // =========================================================================
+            // 6. LÓGICA DE JUEGO, CASAS, REGALOS Y OBSTÁCULOS
+            // =========================================================================
+            function updateHud() {
+                deliveredHud.textContent = state.delivered;
+                scoreHud.textContent = state.score;
+                bestScoreLabel.textContent = state.bestScore;
+
+                let heartsHtml = '';
+                for (let i = 0; i < 3; i++) {
+                    const active = i < state.lives;
+                    heartsHtml += `
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 ${active ? 'text-rose-500' : 'text-slate-600'}" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    `;
+                }
+                heartsHud.innerHTML = heartsHtml;
+            }
+
+            function startFlight() {
+                initAudio();
+                state.phase = 'FLYING';
+                state.score = 0;
+                state.delivered = 0;
+                state.lives = 3;
+                state.sleigh.x = 165;
+                state.sleigh.y = 175;
+                state.sleigh.vy = 0;
+                state.sleigh.tilt = 0;
+                state.houses = [];
+                state.gifts = [];
+                state.hazards = [];
+                state.cookies = [];
+                state.fx = [];
+                state.houseTimer = 0.6;
+                state.hazardTimer = 1.6;
+
+                skyBg.setAttribute('fill', SLEIGH_SKINS[state.skin].sky);
+                rebuildSnowflakes();
+                updateHud();
+
+                startModal.classList.add('hidden');
+                startModal.classList.remove('flex');
+                summaryModal.classList.add('hidden');
+                summaryModal.classList.remove('flex');
+            }
+
+            function dropGift() {
+                if (state.phase !== 'FLYING' || state.dropCooldown > 0) return;
+                state.dropCooldown = 0.34;
+                playFxSound('drop');
+
+                const boxColors = [
+                    { box: '#ef4444', ribbon: '#fde047' },
+                    { box: '#22c55e', ribbon: '#ffffff' },
+                    { box: '#3b82f6', ribbon: '#fbbf24' },
+                    { box: '#a855f7', ribbon: '#f472b6' }
+                ];
+                const chosen = boxColors[Math.floor(Math.random() * boxColors.length)];
+
+                state.gifts.push({
+                    x: state.sleigh.x - 10,
+                    y: state.sleigh.y + 18,
+                    vx: 65,
+                    vy: 80,
+                    rot: 0,
+                    vRot: (Math.random() - 0.5) * 5,
+                    box: chosen.box,
+                    ribbon: chosen.ribbon,
+                    done: false
+                });
+            }
+
+            function spawnHouse() {
+                const styles = [
+                    { wall: '#7c2d12', roof: '#991b1b', w: 110, h: 95 },
+                    { wall: '#1e3a8a', roof: '#1d4ed8', w: 125, h: 110 },
+                    { wall: '#3f6212', roof: '#b91c1c', w: 105, h: 88 },
+                    { wall: '#581c87', roof: '#be185d', w: 118, h: 102 }
+                ];
+                const st = styles[Math.floor(Math.random() * styles.length)];
+                const baseY = 542;
+                const roofTopY = baseY - st.h - 42;
+                const chimneyXOffset = st.w * (0.25 + Math.random() * 0.45);
+
+                state.houses.push({
+                    x: 940,
+                    baseY,
+                    w: st.w,
+                    h: st.h,
+                    wall: st.wall,
+                    roof: st.roof,
+                    chimneyRelX: chimneyXOffset,
+                    chimneyTopY: roofTopY - 16,
+                    delivered: false
+                });
+            }
+
+            function spawnHazardOrCookie() {
+                const diffCfg = ROUTE_DIFFS[state.diff];
+                if (Math.random() < diffCfg.hazardChance) {
+                    // Nube tormentosa con rayos
+                    state.hazards.push({
+                        x: 960,
+                        y: 75 + Math.random() * 240,
+                        r: 32,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                } else {
+                    // Galleta navideña dorada (+50 pts)
+                    state.cookies.push({
+                        x: 950,
+                        y: 85 + Math.random() * 230,
+                        r: 15,
+                        collected: false
+                    });
+                }
+            }
+
+            function addFloatingText(x, y, text, color) {
+                state.fx.push({
+                    x,
+                    y,
+                    text,
+                    color,
+                    life: 0.9,
+                    maxLife: 0.9
+                });
+            }
+
+            function endFlight() {
+                state.phase = 'ENDED';
+                if (state.score > state.bestScore) {
+                    state.bestScore = state.score;
+                    localStorage.setItem('trineo_best', String(state.bestScore));
+                }
+                document.getElementById('endDelivered').textContent = state.delivered;
+                document.getElementById('endScore').textContent = state.score;
+                document.getElementById('endBest').textContent = state.bestScore;
+
+                summaryModal.classList.remove('hidden');
+                summaryModal.classList.add('flex');
+                updateHud();
+            }
+
+            // =========================================================================
+            // 7. BUCLE PRINCIPAL DE ANIMACIÓN Y RENDERIZADO SVG
+            // =========================================================================
+            function loop(now) {
+                const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+                state.lastTime = now;
+                const timeSec = now / 1000;
+
+                const diffCfg = ROUTE_DIFFS[state.diff];
+                const worldSpeed = state.phase === 'FLYING' ? diffCfg.speed : 95;
+
+                // 1. Mover abetos de fondo y suelo
+                let treesHtml = '';
+                for (let t of state.trees) {
+                    t.x -= worldSpeed * 0.35 * dt;
+                    if (t.x < -90) t.x += 10 * 110;
+                    treesHtml += `
+                        <g transform="translate(${t.x}, 542) scale(${t.scale})">
+                            <rect x="-7" y="-24" width="14" height="24" fill="#451a03"/>
+                            <polygon points="0,-115 -34,-55 34,-55" fill="#065f46"/>
+                            <polygon points="0,-115 -16,-85 16,-85" fill="#f8fafc"/>
+                            <polygon points="0,-82 -42,-20 42,-20" fill="#047857"/>
+                            <polygon points="0,-82 -18,-55 18,-55" fill="#e2e8f0"/>
+                        </g>
+                    `;
+                }
+                treesLayer.innerHTML = treesHtml;
+
+                state.snowOffset = (state.snowOffset + worldSpeed * dt) % 40;
+                snowRipples.setAttribute('transform', `translate(${-state.snowOffset}, 0)`);
+
+                // 2. Movimiento del trineo
+                if (state.phase === 'FLYING') {
+                    if (state.dropCooldown > 0) state.dropCooldown -= dt;
+
+                    const accel = 980;
+                    if (state.input.up) {
+                        state.sleigh.vy -= accel * dt;
+                    } else if (state.input.down) {
+                        state.sleigh.vy += accel * dt;
+                    } else {
+                        state.sleigh.vy *= Math.pow(0.08, dt);
+                    }
+                    state.sleigh.vy = Math.max(-320, Math.min(320, state.sleigh.vy));
+                    state.sleigh.y += state.sleigh.vy * dt;
+                    state.sleigh.y = Math.max(55, Math.min(345, state.sleigh.y));
+                    state.sleigh.tilt = (state.sleigh.vy / 320) * 16;
+
+                    // Spawners
+                    state.houseTimer -= dt;
+                    if (state.houseTimer <= 0) {
+                        spawnHouse();
+                        state.houseTimer = diffCfg.houseInterval;
+                    }
+
+                    state.hazardTimer -= dt;
+                    if (state.hazardTimer <= 0) {
+                        spawnHazardOrCookie();
+                        state.hazardTimer = 1.65;
+                    }
+                } else {
+                    state.sleigh.y = 180 + Math.sin(timeSec * 3) * 14;
+                    state.sleigh.tilt = Math.cos(timeSec * 3) * 4;
+                }
+
+                sleighGroup.setAttribute('transform', `translate(${state.sleigh.x}, ${state.sleigh.y}) rotate(${state.sleigh.tilt})`);
+                sleighGroup.innerHTML = buildSleighSVG(timeSec);
+
+                // 3. Casas y chimeneas
+                let housesHtml = '';
+                for (let i = state.houses.length - 1; i >= 0; i--) {
+                    const h = state.houses[i];
+                    if (state.phase === 'FLYING') {
+                        h.x -= worldSpeed * dt;
+                    }
+                    if (h.x + h.w < -60) {
+                        state.houses.splice(i, 1);
+                        continue;
+                    }
+
+                    const houseTop = h.baseY - h.h;
+                    const roofPeak = houseTop - 44;
+                    const chimX = h.x + h.chimneyRelX;
+
+                    housesHtml += `
+                        <g>
+                            <!-- Fachada -->
+                            <rect x="${h.x}" y="${houseTop}" width="${h.w}" height="${h.h}" fill="${h.wall}" stroke="#0f172a" stroke-width="2"/>
+                            <!-- Ventanas iluminadas -->
+                            <rect x="${h.x + 18}" y="${houseTop + 22}" width="24" height="26" rx="3" fill="#fef08a" stroke="#451a03" stroke-width="2"/>
+                            <rect x="${h.x + h.w - 42}" y="${houseTop + 22}" width="24" height="26" rx="3" fill="#fef08a" stroke="#451a03" stroke-width="2"/>
+                            <!-- Chimenea -->
+                            <rect x="${chimX - 16}" y="${h.chimneyTopY}" width="32" height="44" fill="#7f1d1d" stroke="#0f172a" stroke-width="2"/>
+                            <rect x="${chimX - 20}" y="${h.chimneyTopY}" width="40" height="8" rx="2" fill="#ffffff"/>
+                            ${!h.delivered ? `<circle cx="${chimX}" cy="${h.chimneyTopY - 8}" r="24" fill="url(#chimneyBeacon)"/>` : ''}
+                            <!-- Tejado nevado -->
+                            <polygon points="${h.x - 10},${houseTop} ${h.x + h.w * 0.5},${roofPeak} ${h.x + h.w + 10},${houseTop}" fill="${h.roof}" stroke="#0f172a" stroke-width="2"/>
+                            <polyline points="${h.x - 10},${houseTop} ${h.x + h.w * 0.5},${roofPeak} ${h.x + h.w + 10},${houseTop}" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+                    `;
+                }
+                housesLayer.innerHTML = housesHtml;
+
+                // 4. Regalos en caída y detección de entrada en chimeneas
+                let giftsHtml = '';
+                for (let i = state.gifts.length - 1; i >= 0; i--) {
+                    const g = state.gifts[i];
+                    g.vy += 420 * dt;
+                    g.x += (g.vx - worldSpeed * 0.45) * dt;
+                    g.y += g.vy * dt;
+                    g.rot += g.vRot;
+
+                    // Comprobar si cae dentro de alguna chimenea
+                    for (let h of state.houses) {
+                        const chimX = h.x + h.chimneyRelX;
+                        if (!h.delivered && Math.abs(g.x - chimX) < 28 && Math.abs(g.y - h.chimneyTopY) < 24) {
+                            h.delivered = true;
+                            g.done = true;
+                            state.delivered += 1;
+                            state.score += 100;
+                            updateHud();
+                            playFxSound('deliver');
+                            addFloatingText(chimX, h.chimneyTopY - 22, '+100 ¡Entrega!', '#fde047');
+                            break;
+                        }
+                    }
+
+                    if (g.done || g.y > 542) {
+                        state.gifts.splice(i, 1);
+                        continue;
+                    }
+
+                    giftsHtml += `
+                        <g transform="translate(${g.x}, ${g.y}) rotate(${g.rot})">
+                            <rect x="-11" y="-11" width="22" height="22" rx="3" fill="${g.box}" stroke="#0f172a" stroke-width="1.5"/>
+                            <rect x="-3" y="-11" width="6" height="22" fill="${g.ribbon}"/>
+                            <rect x="-11" y="-3" width="22" height="6" fill="${g.ribbon}"/>
+                        </g>
+                    `;
+                }
+                giftsLayer.innerHTML = giftsHtml;
+
+                // 5. Nubes tormentosas y galletas
+                let hazardsHtml = '';
+                for (let i = state.hazards.length - 1; i >= 0; i--) {
+                    const hz = state.hazards[i];
+                    if (state.phase === 'FLYING') {
+                        hz.x -= (worldSpeed * 1.15) * dt;
+                        const dist = Math.hypot((state.sleigh.x + 40) - hz.x, state.sleigh.y - hz.y);
+                        if (dist < hz.r + 24) {
+                            hz.x = -200;
+                            state.lives -= 1;
+                            updateHud();
+                            playFxSound('hit');
+                            addFloatingText(state.sleigh.x + 20, state.sleigh.y - 25, '¡Turbulencia!', '#f87171');
+                            if (state.lives <= 0) {
+                                endFlight();
+                            }
+                        }
+                    }
+                    if (hz.x < -80) {
+                        state.hazards.splice(i, 1);
+                        continue;
+                    }
+                    const flash = Math.sin(timeSec * 12 + hz.phase) > 0.75;
+                    hazardsHtml += `
+                        <g transform="translate(${hz.x}, ${hz.y})">
+                            <circle cx="-16" cy="4" r="20" fill="#334155"/>
+                            <circle cx="16" cy="4" r="20" fill="#334155"/>
+                            <circle cx="0" cy="-6" r="24" fill="#475569"/>
+                            ${flash ? `<polygon points="-4,14 -12,32 -2,32 -8,48 10,26 0,26" fill="#fde047"/>` : ''}
+                        </g>
+                    `;
+                }
+                hazardsLayer.innerHTML = hazardsHtml;
+
+                let cookiesHtml = '';
+                for (let i = state.cookies.length - 1; i >= 0; i--) {
+                    const ck = state.cookies[i];
+                    if (state.phase === 'FLYING') {
+                        ck.x -= worldSpeed * dt;
+                        const dist = Math.hypot((state.sleigh.x + 40) - ck.x, state.sleigh.y - ck.y);
+                        if (!ck.collected && dist < ck.r + 26) {
+                            ck.collected = true;
+                            state.score += 50;
+                            updateHud();
+                            playFxSound('cookie');
+                            addFloatingText(ck.x, ck.y - 15, '+50 Galleta', '#fbbf24');
+                        }
+                    }
+                    if (ck.collected || ck.x < -50) {
+                        state.cookies.splice(i, 1);
+                        continue;
+                    }
+                    cookiesHtml += `
+                        <g transform="translate(${ck.x}, ${ck.y})">
+                            <circle cx="0" cy="0" r="14" fill="#d97706" stroke="#fef3c7" stroke-width="2"/>
+                            <circle cx="-5" cy="-4" r="2.2" fill="#451a03"/>
+                            <circle cx="5" cy="-3" r="2.2" fill="#451a03"/>
+                            <circle cx="-2" cy="5" r="2.2" fill="#451a03"/>
+                            <circle cx="6" cy="4" r="2" fill="#451a03"/>
+                        </g>
+                    `;
+                }
+                cookiesLayer.innerHTML = cookiesHtml;
+
+                // 6. Copos de nieve y textos flotantes
+                let snowHtml = '';
+                for (let s of state.snowflakes) {
+                    s.y += s.speedY * dt;
+                    s.x += (s.drift - worldSpeed * 0.25) * dt;
+                    if (s.y > 600) s.y = -5;
+                    if (s.x < 0) s.x += 900;
+                    if (s.x > 900) s.x -= 900;
+                    snowHtml += `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="#ffffff" opacity="0.82"/>`;
+                }
+                snowflakesLayer.innerHTML = snowHtml;
+
+                let fxHtml = '';
+                for (let i = state.fx.length - 1; i >= 0; i--) {
+                    const f = state.fx[i];
+                    f.y -= 45 * dt;
+                    f.life -= dt;
+                    if (f.life <= 0) {
+                        state.fx.splice(i, 1);
+                        continue;
+                    }
+                    const op = Math.max(0, f.life / f.maxLife);
+                    fxHtml += `<text x="${f.x}" y="${f.y}" fill="${f.color}" opacity="${op}" font-size="18" font-weight="900" text-anchor="middle" stroke="#0f172a" stroke-width="0.8">${f.text}</text>`;
+                }
+                fxLayer.innerHTML = fxHtml;
+
+                requestAnimationFrame(loop);
+            }
+
+            // =========================================================================
+            // 8. CONTROLES DE TECLADO, TÁCTILES Y UI
+            // =========================================================================
+            document.querySelectorAll('.sleigh-skin-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.skin = btn.dataset.skin;
+                    document.querySelectorAll('.sleigh-skin-opt').forEach(b => {
+                        b.className = 'sleigh-skin-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300';
+                    });
+                    btn.className = 'sleigh-skin-opt p-2 rounded-xl border-2 border-rose-400 bg-rose-950/50 text-xs font-extrabold text-center text-white';
+                    skyBg.setAttribute('fill', SLEIGH_SKINS[state.skin].sky);
+                });
+            });
+
+            document.querySelectorAll('.route-diff-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.diff = btn.dataset.diff;
+                    document.querySelectorAll('.route-diff-opt').forEach(b => {
+                        b.className = 'route-diff-opt p-2 rounded-xl border-2 border-slate-700 bg-slate-800/70 text-xs font-extrabold text-center text-slate-300';
+                    });
+                    btn.className = 'route-diff-opt p-2 rounded-xl border-2 border-sky-400 bg-sky-950/50 text-xs font-extrabold text-center text-white';
+                    rebuildSnowflakes();
+                });
+            });
+
+            document.getElementById('launchSleighBtn').addEventListener('click', startFlight);
+            document.getElementById('flyAgainBtn').addEventListener('click', startFlight);
+
+            document.getElementById('menuOpenBtn').addEventListener('click', () => {
+                state.phase = 'MENU';
+                summaryModal.classList.add('hidden');
+                summaryModal.classList.remove('flex');
+                startModal.classList.remove('hidden');
+                startModal.classList.add('flex');
+            });
+
+            document.getElementById('returnMenuBtn').addEventListener('click', () => {
+                state.phase = 'MENU';
+                summaryModal.classList.add('hidden');
+                summaryModal.classList.remove('flex');
+                startModal.classList.remove('hidden');
+                startModal.classList.add('flex');
+            });
+
+            document.getElementById('muteBtn').addEventListener('click', () => {
+                state.sound = !state.sound;
+                document.getElementById('iconVolOn').classList.toggle('hidden', !state.sound);
+                document.getElementById('iconVolOff').classList.toggle('hidden', state.sound);
+            });
+
+            // Controles táctiles
+            const btnUp = document.getElementById('btnUp');
+            const btnDown = document.getElementById('btnDown');
+            btnUp.addEventListener('pointerdown', (e) => { e.preventDefault(); state.input.up = true; });
+            btnUp.addEventListener('pointerup', () => { state.input.up = false; });
+            btnUp.addEventListener('pointerleave', () => { state.input.up = false; });
+
+            btnDown.addEventListener('pointerdown', (e) => { e.preventDefault(); state.input.down = true; });
+            btnDown.addEventListener('pointerup', () => { state.input.down = false; });
+            btnDown.addEventListener('pointerleave', () => { state.input.down = false; });
+
+            document.getElementById('btnDropGift').addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                dropGift();
+            });
+
+            // Teclado
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'ArrowUp' || e.code === 'KeyW') state.input.up = true;
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') state.input.down = true;
+                if (e.code === 'Space' && state.phase === 'FLYING') {
+                    e.preventDefault();
+                    dropGift();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'ArrowUp' || e.code === 'KeyW') state.input.up = false;
+                if (e.code === 'ArrowDown' || e.code === 'KeyS') state.input.down = false;
+            });
+
+            window.onload = function () {
+                initDecor();
+                updateHud();
+                state.lastTime = performance.now();
+                requestAnimationFrame(loop);
+            };
+        })();
+    </script>
+</body>
+</html>
